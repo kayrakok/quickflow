@@ -4,6 +4,8 @@
 Press `Alt+Space` and type: calculate, convert units and currencies, open apps/files/windows, take notes,
 start timers, make QR codes, transform text and reach your clipboard history.
 
+**[⬇ Download QuickFlow (installer or portable ZIP)](https://github.com/kayrakok/quickflow/releases/latest)**
+
 [Türkçe README](README.md) · [User guide](docs/USER_GUIDE.md) · [Changelog](CHANGELOG.md)
 
 ## Highlights

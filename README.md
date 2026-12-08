@@ -4,6 +4,8 @@
 `Alt+Space` tuşlarına basın, yazın: hesaplayın, birim ve döviz çevirin, uygulama/dosya/pencere açın, not alın,
 zamanlayıcı kurun, QR üretin, metni dönüştürün, pano geçmişinize ulaşın.
 
+**[⬇ İndir: QuickFlow (kurulum veya taşınabilir ZIP)](https://github.com/kayrakok/quickflow/releases/latest)**
+
 [English README](README.en.md) · [Kullanım kılavuzu](docs/KULLANIM.md) · [Değişiklik günlüğü](CHANGELOG.md)
 
 ## Öne çıkanlar
