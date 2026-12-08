@@ -103,4 +103,4 @@ MIT — bkz. [LICENSE](LICENSE). Katkı için [CONTRIBUTING.md](CONTRIBUTING.md)
 
 ## Diğer uygulamam
 
-**[FileTrace](https://github.com/kayrakok/kayrakok)**: Windows için dosya hareket geçmişi. Kaybolan dosyayı eski adıyla veya klasörüyle bulun. [⬇ İndir](https://github.com/kayrakok/kayrakok/releases/tag/v1.0.0)
+**[FileTrace](https://github.com/kayrakok/kayrakok)**: Windows için dosya hareket geçmişi. Kaybolan dosyayı eski adıyla veya klasörüyle bulun. [⬇ İndir](https://github.com/kayrakok/kayrakok/releases/latest)
