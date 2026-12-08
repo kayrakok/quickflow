@@ -386,10 +386,9 @@ public partial class SettingsPage : UserControl, IPage, IDisposable
         // API key: never shown again once saved; stored encrypted for this Windows user.
         var keyBox = new PasswordBox { Width = 260 };
         AutomationName(keyBox, "set.aiKey");
-        var keyStatus = new TextBlock { Style = (Style)FindResource("T.Caption"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 12, 0) };
+        var keyStatus = new TextBlock { Style = (Style)FindResource("T.Caption"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(12, 0, 0, 0) };
         void UpdateKeyStatus() => keyStatus.Text = L.T(_services.Ai.HasApiKey ? "set.aiKeySaved" : "set.aiKeyNone");
         var keyRow = new StackPanel { Orientation = Orientation.Horizontal };
-        keyRow.Children.Add(keyStatus);
         keyRow.Children.Add(keyBox);
         var save = Btn("set.aiKeySave", null, (_, _) =>
         {
@@ -409,8 +408,15 @@ public partial class SettingsPage : UserControl, IPage, IDisposable
         }, "Btn.Ghost");
         remove.Margin = new Thickness(8, 0, 0, 0);
         keyRow.Children.Add(remove);
+        keyRow.Children.Add(keyStatus);
         UpdateKeyStatus();
-        Row(p, "set.aiKey", "set.aiKeyDesc", keyRow);
+        // Too wide for the right-hand column of a normal row: the text goes on top, the controls underneath.
+        p.Children.Add(new Border { Height = 1, Background = (Brush)FindResource("BorderBrush"), Margin = new Thickness(0, 2, 0, 2) });
+        var keyBlock = new StackPanel { Margin = new Thickness(0, 10, 0, 10) };
+        keyBlock.Children.Add(new TextBlock { Text = L.T("set.aiKey"), Foreground = (Brush)FindResource("Text"), FontSize = 14, TextWrapping = TextWrapping.Wrap });
+        keyBlock.Children.Add(new TextBlock { Text = L.T("set.aiKeyDesc"), Style = (Style)FindResource("T.Caption"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 2, 0, 8) });
+        keyBlock.Children.Add(keyRow);
+        p.Children.Add(keyBlock);
 
         TextBox TextSetting(string titleKey, string? descKey, string value, string placeholder, Action<AppSettings, string> set)
         {

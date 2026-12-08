@@ -65,8 +65,15 @@ jobs:
           Start-Process $setup -ArgumentList '/S', '/AUTOSTART=0' -Wait
           $target = Join-Path $env:LOCALAPPDATA 'Programs\QuickFlow'
           if (-not (Test-Path "$target\QuickFlow.exe")) { throw 'Install failed' }
-          Start-Process "$target\Uninstall.exe" -ArgumentList '/S', "_?=$target" -Wait
+          # Uninstall exactly as Windows Settings does, through the registered command line.
+          $quiet = (Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\QuickFlow').QuietUninstallString
+          if ($quiet -notmatch '_\?=') { throw "Uninstaller would run from %TEMP%: $quiet" }
+          Start-Process cmd.exe -ArgumentList '/c', $quiet -Wait
           if (Test-Path "$target\QuickFlow.exe") { throw 'Uninstall failed' }
+          if (Test-Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\QuickFlow') { throw 'Uninstall entry left behind' }
+          $sw = [Diagnostics.Stopwatch]::StartNew()
+          while ((Test-Path $target) -and $sw.Elapsed.TotalSeconds -lt 20) { Start-Sleep 1 }
+          if (Test-Path $target) { throw "Install folder left behind: $(Get-ChildItem $target -Name)" }
 
       - uses: actions/upload-artifact@v4
         with:

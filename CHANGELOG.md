@@ -2,6 +2,16 @@
 
 Biçim [Keep a Changelog](https://keepachangelog.com/) esas alınır; sürümler [SemVer](https://semver.org/) izler.
 
+## [1.1.1] — 2026-12-08
+
+### Düzeltilenler / Fixed
+- Akıllı Uygulama Denetimi (Smart App Control) açık bilgisayarlarda Ayarlar → Uygulamalar'dan kaldırma hiçbir şey
+  yapmıyordu (kaldırıcının geçici kopyası engelleniyordu); kaldırıcı artık yerinde çalışır ve klasörü tamamen siler.
+  / Uninstalling from Windows Settings did nothing when Smart App Control is on (it blocked the uninstaller's temporary
+  copy); the uninstaller now runs in place and removes the whole folder.
+- Ayarlar → Yapay zeka'da API anahtarı satırının açıklaması dar bir sütuna sıkışıyordu. / The API key row in
+  Settings → AI squeezed its description into a narrow column.
+
 ## [1.1.0] — 2026-12-08
 
 ### Eklenenler / Added

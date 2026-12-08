@@ -200,8 +200,10 @@ Section "QuickFlow" SecMain
   WriteRegStr HKCU "${UNINST_KEY}" "Publisher" "${PUBLISHER}"
   WriteRegStr HKCU "${UNINST_KEY}" "DisplayIcon" "$INSTDIR\${EXE},0"
   WriteRegStr HKCU "${UNINST_KEY}" "InstallLocation" "$INSTDIR"
-  WriteRegStr HKCU "${UNINST_KEY}" "UninstallString" '"$INSTDIR\Uninstall.exe"'
-  WriteRegStr HKCU "${UNINST_KEY}" "QuietUninstallString" '"$INSTDIR\Uninstall.exe" /S'
+  ; _?= runs the uninstaller in place. Without it NSIS copies it to %TEMP% first, and Smart App Control
+  ; blocks that unknown copy, so "Uninstall" in Windows Settings would silently do nothing.
+  WriteRegStr HKCU "${UNINST_KEY}" "UninstallString" '"$INSTDIR\Uninstall.exe" _?=$INSTDIR'
+  WriteRegStr HKCU "${UNINST_KEY}" "QuietUninstallString" '"$INSTDIR\Uninstall.exe" /S _?=$INSTDIR'
   WriteRegStr HKCU "${UNINST_KEY}" "URLInfoAbout" "https://github.com/kayrakok/quickflow"
   WriteRegDWORD HKCU "${UNINST_KEY}" "NoModify" 1
   WriteRegDWORD HKCU "${UNINST_KEY}" "NoRepair" 1
@@ -259,6 +261,10 @@ Section "Uninstall"
     RMDir "$INSTDIR"
   ${EndIf}
   DeleteRegKey HKCU "${UNINST_KEY}"
+  ; Running in place (_?=) the uninstaller cannot delete itself: remove it and the empty folder once it has exited.
+  ${If} ${FileExists} "$INSTDIR\Uninstall.exe"
+    ExecShell "open" "$SYSDIR\cmd.exe" '/c ping -n 3 127.0.0.1 >nul & del /f /q "$INSTDIR\Uninstall.exe" & rmdir "$INSTDIR"' SW_HIDE
+  ${EndIf}
   ${If} $RemoveData = 1
     ; Default data folder only. A custom data folder chosen in Settings is left untouched.
     RMDir /r "$LOCALAPPDATA\${APP}"
