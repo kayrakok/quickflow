@@ -263,6 +263,8 @@ Section "Uninstall"
   DeleteRegKey HKCU "${UNINST_KEY}"
   ; Running in place (_?=) the uninstaller cannot delete itself: remove it and the empty folder once it has exited.
   ${If} ${FileExists} "$INSTDIR\Uninstall.exe"
+    ; The helper inherits the working directory: start it outside the folder, or the folder stays in use.
+    SetOutPath "$TEMP"
     ExecShell "open" "$SYSDIR\cmd.exe" '/c ping -n 3 127.0.0.1 >nul & del /f /q "$INSTDIR\Uninstall.exe" & rmdir "$INSTDIR"' SW_HIDE
   ${EndIf}
   ${If} $RemoveData = 1
