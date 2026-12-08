@@ -60,6 +60,16 @@ public sealed class ThemeManager
     {
         var hwnd = new WindowInteropHelper(w).Handle;
         if (hwnd == IntPtr.Zero) return;
+        if (w.AllowsTransparency)
+        {
+            // Transparent (layered) windows draw their own rounded card and shadow inside a margin.
+            // DWM rounding would add a visible 1px frame around the whole window rectangle on Windows 11.
+            var noRound = 1; // DWMWCP_DONOTROUND
+            Native.DwmSetWindowAttribute(hwnd, Native.DWMWA_WINDOW_CORNER_PREFERENCE, ref noRound, sizeof(int));
+            var noBorder = unchecked((int)Native.DWMWA_COLOR_NONE);
+            Native.DwmSetWindowAttribute(hwnd, Native.DWMWA_BORDER_COLOR, ref noBorder, sizeof(int));
+            return;
+        }
         var dark = IsDark ? 1 : 0;
         Native.DwmSetWindowAttribute(hwnd, Native.DWMWA_USE_IMMERSIVE_DARK_MODE, ref dark, sizeof(int));
         var round = 2; // DWMWCP_ROUND
