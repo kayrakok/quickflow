@@ -46,15 +46,21 @@ file rapor.pdf          → dosyayı bul
 
 Gereksinim: 64 bit Windows 10 (1809) veya Windows 11. .NET kurulumu **gerekmez** (paket kendi çalışma zamanını içerir).
 
-- **Kurulum programı:** `QuickFlow-<sürüm>-Setup-x64.exe` — yönetici izni istemez, `%LOCALAPPDATA%\Programs\QuickFlow`
-  klasörüne kurulur, Başlat menüsüne kısayol ekler, isteğe bağlı olarak Windows ile başlar. Kaldırma “Uygulamalar ve
-  özellikler”den yapılır; verileriniz siz seçmedikçe silinmez.
-  Sessiz kurulum: `Setup.exe /S [/AUTOSTART=0]`, sessiz kaldırma: `Uninstall.exe /S [/REMOVEDATA]`.
+- **Uygulama:** `QuickFlow-<sürüm>-win-x64.exe` dosyasını indirip çalıştırın ve **Kur**'a basın. QuickFlow tek bir
+  dosyadır ve kendini kurar: yönetici izni istemez, `%LOCALAPPDATA%\Programs\QuickFlow` klasörüne kopyalanır, Başlat
+  menüsüne eklenir ve Windows açılınca arka planda başlar (Ayarlar'dan kapatılabilir). Yeni sürümü aynı şekilde
+  çalıştırmak güncellemedir. Kaldırma Ayarlar → Uygulamalar'dan yapılır; verileriniz siz seçmedikçe silinmez.
+  Sessiz: `QuickFlow-<sürüm>-win-x64.exe --install --silent`, `QuickFlow.exe --uninstall --silent [--remove-data]`.
 - **Taşınabilir ZIP:** `QuickFlow-<sürüm>-win-x64-portable.zip` dosyasını açın ve `QuickFlow.exe`yi çalıştırın. Klasördeki
   `portable.txt` sayesinde tüm veriler yanındaki `Data` klasöründe tutulur.
 
-İndirilen dosyaları `SHA256SUMS.txt` ile doğrulayabilirsiniz. Paketler kod imzalı değildir; Windows SmartScreen ilk
-çalıştırmada uyarı gösterebilir (“Ek bilgi → Yine de çalıştır”).
+İndirilen dosyaları `SHA256SUMS.txt` ile doğrulayabilirsiniz.
+
+**Kod imzası ve Akıllı Uygulama Denetimi:** QuickFlow şimdilik kod imzalı değildir. Windows SmartScreen ilk çalıştırmada
+uyarabilir (“Ek bilgi → Yine de çalıştır”). Windows 11'de **Akıllı Uygulama Denetimi** açıksa Windows imzasız ve henüz
+tanımadığı programları itibarına göre engelleyebilir; bu durumda “Akıllı Uygulama Denetimi bu uygulamayı engelledi”
+uyarısı çıkar. QuickFlow tek dosya olduğu için ya tamamen çalışır ya da bu uyarıyla hiç açılmaz; yarım açılıp çökmez.
+Kalıcı çözüm kod imzasıdır; derleme betiği bir sertifika eklendiğinde dosyayı otomatik imzalar (`build/build.ps1`).
 
 ## Gizlilik ve güvenlik
 
@@ -79,12 +85,12 @@ Gereksinim: .NET 10 SDK. Windows'ta veya Linux/macOS'ta (Windows hedefli çapraz
 ```bash
 dotnet test --project tests/QuickFlow.Tests          # platformdan bağımsız testler
 dotnet test --project tests/QuickFlow.WindowsTests   # yalnızca Windows
-build/build.sh            # Linux/macOS: dist/ altında uygulama klasörü, ZIP, kurulum, SHA256SUMS
+build/build.sh            # Linux/macOS: dist/ altında tek dosyalık uygulama, taşınabilir ZIP, SHA256SUMS
 pwsh build/build.ps1      # Windows
 ```
 
-Kurulum programı için NSIS (`makensis`) gerekir. Uygulamayı geliştirme sırasında yalıtılmış bir veri klasörüyle
-çalıştırmak için: `QuickFlow.exe --data-dir C:\temp\qf`.
+Ayrı bir kurulum programı yoktur: `QuickFlow.exe` kurulum klasörü dışından açılınca kendini kurmayı önerir. Geliştirme
+sırasında bunu atlamak ve yalıtılmış bir veri klasörü kullanmak için: `QuickFlow.exe --data-dir C:\temp\qf`.
 
 ## Proje yapısı
 
@@ -93,7 +99,6 @@ src/QuickFlow.Core   Platformdan bağımsız mantık: komut motoru, sağlayıcı
 src/QuickFlow.Data   SQLite (pano, notlar, kullanım, kur önbelleği), yedekleme/geri yükleme
 src/QuickFlow.App    WPF uygulaması (MVVM): başlatıcı, Stüdyo sayfaları, kısayol, pano izleyici, tepsi
 tests/               xUnit testleri (Core/Data platformdan bağımsız; WindowsTests yalnızca Windows)
-installer/           NSIS kurulum betiği
 build/               Derleme betikleri ve simge üreticisi
 ```
 

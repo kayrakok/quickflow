@@ -2,6 +2,29 @@
 
 Biçim [Keep a Changelog](https://keepachangelog.com/) esas alınır; sürümler [SemVer](https://semver.org/) izler.
 
+## [1.2.0] — 2026-12-09
+
+### Değişenler / Changed
+- QuickFlow artık tek bir dosya: `QuickFlow-1.2.0-win-x64.exe`. İndirip çalıştırınca kendini kurar (yönetici izni
+  gerekmez), yeni sürümü çalıştırmak günceller, Ayarlar → Uygulamalar'dan kaldırma da uygulamanın kendisiyle yapılır.
+  Ayrı kurulum ve kaldırma programı (NSIS) yoktur. / QuickFlow is now a single file, `QuickFlow-1.2.0-win-x64.exe`.
+  Run it to install it (no admin rights); running a newer version updates it, and uninstalling from Settings → Apps is
+  done by the app itself. There is no separate setup or uninstall program (NSIS) any more.
+
+### Düzeltilenler / Fixed
+- Akıllı Uygulama Denetimi açık bilgisayarlarda QuickFlow kurulduktan sonra açılmıyordu: Windows `QuickFlow.dll`
+  dosyasını engelliyor ve uygulama sessizce kapanıyordu. Artık ayrı DLL dosyası yok; uygulama ya tamamen çalışır ya da
+  Windows'un açık bir uyarısıyla engellenir. Kaldırıcının engellenmesi sorunu da ayrı kaldırıcı olmadığı için ortadan
+  kalktı. / With Smart App Control on, QuickFlow did not open after installing: Windows blocked `QuickFlow.dll` and the
+  app closed silently. There are no separate DLLs any more: the app either runs completely or Windows blocks it with a
+  clear message. The blocked uninstaller is gone too, since there is no separate uninstaller.
+
+### Bilinen sınırlama / Known limitation
+- Dosyalar henüz kod imzalı değildir. Akıllı Uygulama Denetimi açıksa Windows tanımadığı imzasız programları itibarına
+  göre engelleyebilir. Derleme, bir kod imzalama sertifikası eklendiğinde dosyayı otomatik imzalar. / The files are not
+  code-signed yet. With Smart App Control on, Windows may block unsigned programs it does not know yet. The build signs
+  the exe automatically once a code-signing certificate is added.
+
 ## [1.1.1] — 2026-12-08
 
 ### Düzeltilenler / Fixed

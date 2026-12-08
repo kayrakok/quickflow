@@ -46,14 +46,21 @@ file report.pdf         → find the file
 
 Requirements: 64-bit Windows 10 (1809) or Windows 11. No .NET installation **needed** (the package ships its runtime).
 
-- **Installer:** `QuickFlow-<version>-Setup-x64.exe` — no admin rights, installs to `%LOCALAPPDATA%\Programs\QuickFlow`,
-  adds a Start menu shortcut and optionally starts with Windows. Uninstall from “Apps & features”; your data is kept
-  unless you choose otherwise. Silent: `Setup.exe /S [/AUTOSTART=0]`, `Uninstall.exe /S [/REMOVEDATA]`.
+- **App:** download and run `QuickFlow-<version>-win-x64.exe`, then press **Install**. QuickFlow is one file that
+  installs itself: no admin rights, it is copied to `%LOCALAPPDATA%\Programs\QuickFlow`, added to the Start menu and
+  started in the background with Windows (can be turned off in Settings). Running a newer version the same way updates
+  it. Uninstall from Settings → Apps; your data is kept unless you choose otherwise.
+  Silent: `QuickFlow-<version>-win-x64.exe --install --silent`, `QuickFlow.exe --uninstall --silent [--remove-data]`.
 - **Portable ZIP:** extract `QuickFlow-<version>-win-x64-portable.zip` and run `QuickFlow.exe`. Because of `portable.txt`,
   all data stays in the `Data` folder next to it.
 
-Verify downloads with `SHA256SUMS.txt`. The packages are not code-signed; Windows SmartScreen may warn on first run
-(“More info → Run anyway”).
+Verify downloads with `SHA256SUMS.txt`.
+
+**Code signing and Smart App Control:** QuickFlow is not code-signed yet. Windows SmartScreen may warn on first run
+(“More info → Run anyway”). On Windows 11 with **Smart App Control** on, Windows may block unsigned programs it does not
+know yet, based on reputation; it then says “Smart App Control blocked this app”. Because QuickFlow is a single file it
+either runs completely or not at all with that message; it never starts half-way and crashes. The lasting fix is code
+signing; the build script signs the exe automatically once a certificate is added (`build/build.ps1`).
 
 ## Privacy & security
 
@@ -77,12 +84,12 @@ Requires the .NET 10 SDK. Works on Windows, or on Linux/macOS (cross-compiling f
 ```bash
 dotnet test --project tests/QuickFlow.Tests          # cross-platform tests
 dotnet test --project tests/QuickFlow.WindowsTests   # Windows only
-build/build.sh            # Linux/macOS: app folder, ZIP, installer, SHA256SUMS in dist/
+build/build.sh            # Linux/macOS: single-file app, portable ZIP, SHA256SUMS in dist/
 pwsh build/build.ps1      # Windows
 ```
 
-The installer needs NSIS (`makensis`). To run with an isolated data folder during development:
-`QuickFlow.exe --data-dir C:\temp\qf`.
+There is no separate installer: started from outside its install folder, `QuickFlow.exe` offers to install itself.
+To skip that and use an isolated data folder during development: `QuickFlow.exe --data-dir C:\temp\qf`.
 
 ## License
 

@@ -768,12 +768,15 @@ public partial class SettingsPage : UserControl, IPage, IDisposable
             Directory.CreateDirectory(_services.Paths.LogDir);
             _services.Executor.Execute(new OpenPathAction(_services.Paths.LogDir), Owner);
         }, "Btn.Ghost"));
+        // The installed app is a single exe: license and guide come from the portable ZIP if present, else from GitHub.
+        const string repo = "https://github.com/kayrakok/quickflow/blob/main/";
         var license = Path.Combine(AppPaths.ExeDir, "LICENSE.txt");
-        if (File.Exists(license))
-            links.Children.Add(Btn("set.license", Glyphs.Info, (_, _) => _services.Executor.Execute(new OpenPathAction(license), Owner), "Btn.Ghost"));
-        var guide = Path.Combine(AppPaths.ExeDir, "docs", L.Current == AppLanguage.Turkish ? "KULLANIM.md" : "USER_GUIDE.md");
-        if (File.Exists(guide))
-            links.Children.Add(Btn("set.userGuide", Glyphs.Info, (_, _) => _services.Executor.Execute(new OpenPathAction(guide), Owner), "Btn.Ghost"));
+        QfAction licenseAction = File.Exists(license) ? new OpenPathAction(license) : new OpenUrlAction(repo + "LICENSE");
+        links.Children.Add(Btn("set.license", Glyphs.Info, (_, _) => _services.Executor.Execute(licenseAction, Owner), "Btn.Ghost"));
+        var guideName = L.Current == AppLanguage.Turkish ? "KULLANIM.md" : "USER_GUIDE.md";
+        var guide = Path.Combine(AppPaths.ExeDir, "docs", guideName);
+        QfAction guideAction = File.Exists(guide) ? new OpenPathAction(guide) : new OpenUrlAction(repo + "docs/" + guideName);
+        links.Children.Add(Btn("set.userGuide", Glyphs.Info, (_, _) => _services.Executor.Execute(guideAction, Owner), "Btn.Ghost"));
         p.Children.Add(links);
     }
 

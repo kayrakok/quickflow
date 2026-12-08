@@ -10,6 +10,7 @@
         <StackPanel>
             <TextBlock x:Name="TitleText" Style="{StaticResource T.Section}" FontSize="17"/>
             <TextBlock x:Name="MessageText" Style="{StaticResource T.Secondary}" FontSize="14" Margin="0,4,0,20"/>
+            <CheckBox x:Name="OptionBox" Visibility="Collapsed" Margin="0,-8,0,20"/>
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                 <Button x:Name="CancelButton" Margin="0,0,8,0" MinWidth="90" IsCancel="True" Click="OnCancel"/>
                 <Button x:Name="OkButton" Style="{StaticResource Btn.Primary}" MinWidth="90" IsDefault="True" Click="OnOk"/>

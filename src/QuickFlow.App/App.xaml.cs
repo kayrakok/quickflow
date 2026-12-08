@@ -21,12 +21,19 @@ public partial class App : Application
 
     public static AppServices Services => ((App)Current)._services!;
 
-    public sealed record StartupOptions(string? DataDir, bool Minimized, string? Command, string? SmokeTestDir);
+    public sealed record StartupOptions(string? DataDir, bool Minimized, string? Command, string? SmokeTestDir)
+    {
+        public bool Install { get; init; }
+        public bool Uninstall { get; init; }
+        public bool Silent { get; init; }
+        public bool RemoveData { get; init; }
+        public bool NoSetup { get; init; }
+    }
 
     public static StartupOptions ParseArgs(string[] args)
     {
         string? dataDir = null, command = null, smoke = null;
-        var minimized = false;
+        bool minimized = false, install = false, uninstall = false, silent = false, removeData = false, noSetup = false;
         for (var i = 0; i < args.Length; i++)
         {
             switch (args[i].ToLowerInvariant())
@@ -38,15 +45,33 @@ public partial class App : Application
                 case "--studio": command = "studio"; break;
                 case "--quit": command = "quit"; break;
                 case "--smoke-test" when i + 1 < args.Length: smoke = args[++i]; break;
+                case "--install": install = true; break;
+                case "--uninstall": uninstall = true; break;
+                case "--silent": silent = true; break;
+                case "--remove-data": removeData = true; break;
+                case "--no-setup": noSetup = true; break;
             }
         }
-        return new StartupOptions(dataDir, minimized, command, smoke);
+        return new StartupOptions(dataDir, minimized, command, smoke)
+        {
+            Install = install, Uninstall = uninstall, Silent = silent, RemoveData = removeData, NoSetup = noSetup,
+        };
     }
 
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
         var opts = _options = ParseArgs(e.Args);
+
+        // QuickFlow is its own installer and uninstaller (see Installer for why).
+        if (opts.Uninstall || opts.Install || Installer.ShouldOfferSetup(opts))
+        {
+            Installer.InitLog();
+            Installer.UseWindowsLanguage();
+            if (!opts.Silent) new ThemeManager().Apply(Core.Settings.ThemeMode.System);
+            Shutdown(opts.Uninstall ? Installer.RunUninstall(opts.Silent, opts.RemoveData) : Installer.RunSetup(opts.Silent));
+            return;
+        }
 
         // A smoke test runs isolated from a real installation (own mutex and data folder).
         _instance = new SingleInstance(opts.SmokeTestDir is null ? null : "-smoke-" + Environment.ProcessId);

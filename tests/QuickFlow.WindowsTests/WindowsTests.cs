@@ -243,6 +243,32 @@ public class StartupAndPathsTests
     }
 
     [Fact]
+    public void InstallArguments()
+    {
+        var i = App.App.ParseArgs(["--install", "--silent"]);
+        Assert.True(i.Install && i.Silent && !i.Uninstall);
+        var u = App.App.ParseArgs(["--uninstall", "--silent", "--remove-data"]);
+        Assert.True(u.Uninstall && u.Silent && u.RemoveData && !u.Install);
+        Assert.True(App.App.ParseArgs(["--no-setup"]).NoSetup);
+    }
+
+    [Fact]
+    public void SetupIsOfferedOnlyForAPlainStartOutsideTheInstallFolder()
+    {
+        // The test host runs from bin\…, not from %LOCALAPPDATA%\Programs\QuickFlow, and has no portable.txt.
+        Assert.False(Installer.IsRunningInstalled);
+        var plain = App.App.ParseArgs([]);
+        Assert.Equal(!System.Diagnostics.Debugger.IsAttached, Installer.ShouldOfferSetup(plain));
+        // Sign-in start, explicit data folder, smoke test, opt-out and other commands never show the setup.
+        Assert.False(Installer.ShouldOfferSetup(App.App.ParseArgs(["--minimized"])));
+        Assert.False(Installer.ShouldOfferSetup(App.App.ParseArgs(["--data-dir", @"C:\x"])));
+        Assert.False(Installer.ShouldOfferSetup(App.App.ParseArgs(["--smoke-test", @"C:\x"])));
+        Assert.False(Installer.ShouldOfferSetup(App.App.ParseArgs(["--no-setup"])));
+        Assert.False(Installer.ShouldOfferSetup(App.App.ParseArgs(["--quit"])));
+        Assert.EndsWith(@"\Programs\QuickFlow\QuickFlow.exe", Installer.InstalledExe);
+    }
+
+    [Fact]
     public void ServicesStartAndDisposeCleanly()
     {
         using var dir = new TempDir();

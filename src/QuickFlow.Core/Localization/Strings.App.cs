@@ -484,6 +484,21 @@ public static partial class Strings
         A(t, "first.hotkeyChange", "Değiştir", "Change");
         A(t, "first.hotkeyKeep", "{0} kalsın", "Keep {0}");
 
+        // Setup and uninstall (QuickFlow.exe is its own installer)
+        A(t, "setup.title", "QuickFlow {0} kurulumu", "QuickFlow {0} setup");
+        A(t, "setup.body", "QuickFlow bu bilgisayara kurulsun mu?\n\nBaşlat menüsüne eklenir ve Windows açılınca pencere göstermeden arka planda başlar (Ayarlar'dan kapatabilirsiniz). Yönetici izni gerekmez.", "Install QuickFlow on this computer?\n\nIt is added to the Start menu and starts in the background, without a window, when Windows starts (you can turn this off in Settings). No administrator rights are needed.");
+        A(t, "setup.bodyUpdate", "Bu bilgisayarda QuickFlow {0} kurulu. {1} sürümüne güncellensin mi?\n\nNotlarınız, pano geçmişiniz ve ayarlarınız korunur.", "QuickFlow {0} is installed on this computer. Update it to {1}?\n\nYour notes, clipboard history and settings are kept.");
+        A(t, "setup.install", "Kur", "Install");
+        A(t, "setup.update", "Güncelle", "Update");
+        A(t, "setup.failedTitle", "Kurulum tamamlanamadı", "Setup could not finish");
+        A(t, "setup.failed", "QuickFlow kurulamadı. QuickFlow açıksa sistem tepsisinden kapatıp tekrar deneyin.", "QuickFlow could not be installed. If QuickFlow is open, quit it from the system tray and try again.");
+        A(t, "uninstall.title", "QuickFlow'u kaldır", "Uninstall QuickFlow");
+        A(t, "uninstall.body", "QuickFlow bu bilgisayardan kaldırılsın mı?", "Remove QuickFlow from this computer?");
+        A(t, "uninstall.ok", "Kaldır", "Uninstall");
+        A(t, "uninstall.removeData", "Notlarımı, pano geçmişimi ve ayarlarımı da sil", "Also delete my notes, clipboard history and settings");
+        A(t, "uninstall.failed", "QuickFlow tamamen kaldırılamadı.", "QuickFlow could not be removed completely.");
+        A(t, "uninstall.done", "QuickFlow kaldırıldı.", "QuickFlow has been removed.");
+
         A(t, "set.about", "Hakkında", "About");
         A(t, "set.aboutTagline", "Tek kutu, sınırsız akış.", "One box, endless flow.");
         A(t, "set.aboutText", "MIT lisansıyla dağıtılır. Kullanılan açık kaynak bileşenler: .NET, QRCoder, Microsoft.Data.Sqlite (SQLite), CommunityToolkit.Mvvm.", "Released under the MIT license. Open-source components: .NET, QRCoder, Microsoft.Data.Sqlite (SQLite), CommunityToolkit.Mvvm.");

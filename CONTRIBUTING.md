@@ -27,6 +27,6 @@ Teşekkürler! / Thank you!
 ## Sürüm / Release
 
 1. `Directory.Build.props` içindeki `Version` ve `CHANGELOG.md` güncellenir.
-2. `build/build.sh` (veya `build/build.ps1`) `dist/` altında uygulama klasörünü, ZIP'i, kurulumu ve SHA256SUMS'u üretir.
+2. `build/build.sh` (veya `build/build.ps1`) `dist/` altında tek dosyalık uygulamayı, taşınabilir ZIP'i ve SHA256SUMS'u üretir.
 3. `vX.Y.Z` etiketi itildiğinde (veya GitHub arayüzünden sürüm yayımlandığında) GitHub Actions Windows'ta test eder, smoke test çalıştırır ve paketleri
    yayın taslağı olarak yükler.

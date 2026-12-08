@@ -25,6 +25,15 @@ public partial class ConfirmDialog : Window
         return d.ShowDialog() == true;
     }
 
+    /// <summary>Like <see cref="Ask"/> with an extra check box; returns null when cancelled, otherwise its state.</summary>
+    public static bool? AskWithOption(string title, string message, string ok, string option, bool danger = false)
+    {
+        var d = new ConfirmDialog(title, message, ok, danger, true);
+        d.OptionBox.Content = option;
+        d.OptionBox.Visibility = Visibility.Visible;
+        return d.ShowDialog() == true ? d.OptionBox.IsChecked == true : null;
+    }
+
     public static void Info(Window? owner, string title, string message)
     {
         var d = new ConfirmDialog(title, message, L.T("common.ok"), false, false);

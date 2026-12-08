@@ -1,6 +1,12 @@
-# Builds QuickFlow release packages on Windows. Requires the .NET 10 SDK; the installer needs NSIS (makensis in PATH
-# or in "C:\Program Files (x86)\NSIS"). Usage: pwsh build/build.ps1 [-SkipTests] [-NoInstaller] [-Version 1.2.3]
-param([switch]$SkipTests, [switch]$NoInstaller, [string]$Version)
+# Builds QuickFlow release packages on Windows. Requires the .NET 10 SDK. Usage: pwsh build/build.ps1 [-SkipTests] [-Version 1.2.3]
+# QuickFlow is published as ONE self-contained exe that installs itself (src/QuickFlow.App/Infrastructure/Installer.cs):
+# Smart App Control judges every unsigned file on its own; with one exe there is no loose DLL or separate setup or
+# uninstall program that can be blocked while the rest runs. The bundle is not compressed: compressed bundles look
+# like packed executables to malware heuristics.
+#   dist/QuickFlow-<v>-win-x64.exe            the app; started from Downloads it offers to install itself
+#   dist/QuickFlow-<v>-win-x64-portable.zip   the same exe with portable.txt (data kept next to it) and the docs
+#   dist/QuickFlow-<v>-win-x64/QuickFlow.exe  the published exe (used by the CI smoke test)
+param([switch]$SkipTests, [string]$Version)
 $ErrorActionPreference = 'Stop'
 Set-Location (Join-Path $PSScriptRoot '..')
 $root = (Get-Location).Path
@@ -22,33 +28,41 @@ if (-not $SkipTests) {
 
 dotnet publish src/QuickFlow.App/QuickFlow.App.csproj -c Release -r win-x64 --self-contained true `
   -p:Version=$Version -p:AssemblyVersion="$Version.0" -p:FileVersion="$Version.0" `
-  -p:PublishReadyToRun=true -p:DebugType=none -o $app
+  -p:PublishReadyToRun=false -p:DebugType=none `
+  -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=false -o $app
 if ($LASTEXITCODE) { throw 'Publish failed' }
+$loose = @(Get-ChildItem $app -File | Where-Object Name -ne 'QuickFlow.exe')
+if ($loose.Count) { throw "Single-file publish left loose files: $($loose.Name -join ', ')" }
 
-Copy-Item LICENSE (Join-Path $app 'LICENSE.txt')
-Copy-Item src/QuickFlow.App/Assets/QuickFlow.ico $app
-New-Item -ItemType Directory (Join-Path $app 'docs') -Force | Out-Null
-Copy-Item docs/KULLANIM.md, docs/USER_GUIDE.md (Join-Path $app 'docs')
-Copy-Item README.md, README.en.md, CHANGELOG.md $app
+# Optional code signing: set CODE_SIGN_PFX_BASE64 and CODE_SIGN_PASSWORD (a certificate from a CA trusted by Windows).
+# Signed files are allowed by Smart App Control and build SmartScreen reputation.
+if ($env:CODE_SIGN_PFX_BASE64) {
+  $signtool = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin\*\x64\signtool.exe" | Sort-Object FullName | Select-Object -Last 1
+  if (-not $signtool) { throw 'signtool.exe not found (Windows SDK)' }
+  $pfx = Join-Path ([IO.Path]::GetTempPath()) 'quickflow-sign.pfx'
+  [IO.File]::WriteAllBytes($pfx, [Convert]::FromBase64String($env:CODE_SIGN_PFX_BASE64))
+  try {
+    & $signtool.FullName sign /fd sha256 /tr http://timestamp.digicert.com /td sha256 /f $pfx /p $env:CODE_SIGN_PASSWORD (Join-Path $app 'QuickFlow.exe')
+    if ($LASTEXITCODE) { throw 'Signing failed' }
+  } finally { Remove-Item $pfx -Force }
+}
+
+Copy-Item (Join-Path $app 'QuickFlow.exe') (Join-Path $dist "$name.exe")
 
 # Portable ZIP
 $port = Join-Path $dist 'portable\QuickFlow'
 New-Item -ItemType Directory $port -Force | Out-Null
-Copy-Item "$app\*" $port -Recurse
+Copy-Item (Join-Path $app 'QuickFlow.exe') $port
+Copy-Item LICENSE (Join-Path $port 'LICENSE.txt')
+New-Item -ItemType Directory (Join-Path $port 'docs') -Force | Out-Null
+Copy-Item docs/KULLANIM.md, docs/USER_GUIDE.md (Join-Path $port 'docs')
+Copy-Item README.md, README.en.md, CHANGELOG.md $port
 @"
 Bu dosya varsa QuickFlow taşınabilir modda çalışır: tüm veriler bu klasördeki "Data" klasöründe tutulur.
 When this file exists QuickFlow runs in portable mode: all data is kept in the "Data" folder next to it.
 "@ | Set-Content (Join-Path $port 'portable.txt') -Encoding utf8
 Compress-Archive -Path $port -DestinationPath (Join-Path $dist "$name-portable.zip") -CompressionLevel Optimal
 Remove-Item (Join-Path $dist 'portable') -Recurse -Force
-
-if (-not $NoInstaller) {
-  $makensis = (Get-Command makensis -ErrorAction SilentlyContinue).Source
-  if (-not $makensis) { $makensis = 'C:\Program Files (x86)\NSIS\makensis.exe' }
-  if (-not (Test-Path $makensis)) { throw 'makensis not found; install NSIS or pass -NoInstaller' }
-  & $makensis -V2 "-DVERSION=$Version" "-DSOURCE_DIR=$app" "-DOUT_FILE=$(Join-Path $dist "QuickFlow-$Version-Setup-x64.exe")" installer/QuickFlow.nsi
-  if ($LASTEXITCODE) { throw 'makensis failed' }
-}
 
 Get-ChildItem $dist -File | Where-Object { $_.Extension -in '.zip', '.exe' } | ForEach-Object {
   "$((Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower())  $($_.Name)"
