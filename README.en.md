@@ -84,3 +84,7 @@ The installer needs NSIS (`makensis`). To run with an isolated data folder durin
 ## License
 
 MIT — see [LICENSE](LICENSE). Contributions: [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Also by me
+
+**[FileTrace](https://github.com/kayrakok/kayrakok)**: file movement history for Windows. Find a lost file by its old name or folder. [⬇ Download](https://github.com/kayrakok/kayrakok/releases/tag/v1.0.0)
