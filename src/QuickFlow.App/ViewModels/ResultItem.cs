@@ -23,6 +23,8 @@ public sealed partial class ResultItem : ObservableObject
     public string? Warning => Result.Warning;
     public string Glyph { get; }
     public ImageSource? Preview { get; }
+    /// <summary>AI answers wrap over several lines instead of being cut off.</summary>
+    public bool IsAnswer => Result.Category == ResultCategory.Ai;
     public bool HasSecondary => Result.SecondaryActions.Count > 0;
     public string? SecondaryLabel => Result.SecondaryActions.Count > 0 ? Result.SecondaryActions[0].Label : null;
     /// <summary>Alt+1..9 quick pick label.</summary>

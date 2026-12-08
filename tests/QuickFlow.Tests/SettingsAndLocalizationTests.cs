@@ -181,6 +181,7 @@ public class LocalizationTests
         }
         foreach (var c in Enum.GetValues<QuickFlow.Core.Units.UnitCategory>()) Assert.True(Strings.Table.ContainsKey("unitcat." + c.ToString().ToLowerInvariant()));
         foreach (var k in Enum.GetValues<QuickFlow.Core.Clipboard.ClipKind>()) Assert.True(Strings.Table.ContainsKey("clip.kind." + k.ToString().ToLowerInvariant()));
+        foreach (var f in Enum.GetValues<QuickFlow.Core.Ai.AiFailure>()) Assert.True(Strings.Table.ContainsKey("ai.fail." + f), f.ToString());
     }
 
     [Fact]

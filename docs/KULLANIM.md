@@ -3,8 +3,10 @@
 ## 1. İlk adımlar
 
 1. QuickFlow'u kurun veya taşınabilir ZIP'i açıp `QuickFlow.exe`yi çalıştırın.
-2. İlk açılışta Stüdyo penceresi hoş geldiniz ekranıyla açılır. Sonra QuickFlow sistem tepsisinde bekler.
-3. Herhangi bir yerde **Alt+Space** tuşlarına basın: başlatıcı imlecin bulunduğu ekranda açılır.
+2. İlk açılışta QuickFlow `Alt+Space` kısayolunu değiştirmek isteyip istemediğinizi sorar (**Değiştir** Ayarlar >
+   Kısayol'u açar), ardından Stüdyo hoş geldiniz ekranı gelir. Sonra QuickFlow sistem tepsisinde bekler.
+   Bilgisayar her açıldığında pencere göstermeden arka planda başlar (Ayarlar > Genel > Windows ile başlat).
+3. Herhangi bir yerde **Alt+Space** tuşlarına basın: başlatıcı imlecin bulunduğu ekranın tam ortasında açılır.
 4. Yazın, okla seçin, **Enter** ile çalıştırın. **Esc** kapatır.
 
 `Alt+Space` başka bir uygulama tarafından kullanılıyorsa QuickFlow bunu bildirir ve Ayarlar > Kısayol bölümünü açar;
@@ -49,6 +51,22 @@ zorlamak için anahtar kelimeleri kullanın:
 Ayrıca sistem komutları (Kilitle, Uyku, Yeniden başlat, Kapat, Oturumu kapat, Geri Dönüşüm Kutusu'nu boşalt, Görev
 Yöneticisi, Windows Ayarları…) adlarıyla bulunur. Kapatma, yeniden başlatma, oturum kapatma, uyku ve geri dönüşüm
 kutusunu boşaltma her zaman onay ister.
+
+### Yapay zeka cevapları
+
+Başlatıcıya bir soru yazın, ör. `Plütonyum elementinin atom numarası nedir`. Listenin en üstünde önce
+“Yapay zeka cevabı hazırlanıyor...” görünür, birkaç saniye içinde yerini kısa bir cevap alır; “Google'da ara” seçeneği
+de listede kalır. Soru, sonuna “(En fazla N kelime ile kısaca açıkla.)” eklenerek sorulur. Cevapta **Enter** kopyalar,
+**Ctrl+Enter** soruyu tarayıcınızda ChatGPT'de açar.
+
+Ayarlar > Yapay zeka:
+
+- **ChatGPT:** platform.openai.com'dan aldığınız API anahtarını kaydedin (Windows hesabınıza özel şifrelenir). OpenAI
+  soru başına küçük bir ücret alır. Varsayılan model `gpt-4o-mini`.
+- **Ollama:** [ollama.com](https://ollama.com) kuruluysa ve çalışıyorsa ücretsiz ve tamamen bu bilgisayarda cevaplanır.
+- **Otomatik** (varsayılan): anahtar varsa ChatGPT, yoksa Ollama. İkisi de yoksa satır kurulum için Ayarlar'a götürür.
+
+Hesap, birim/döviz çevirisi ve `not`, `timer` gibi komutlarda yapay zekaya sorulmaz.
 
 ### Özel komutlar ve takma adlar
 

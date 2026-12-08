@@ -13,6 +13,7 @@ start timers, make QR codes, transform text and reach your clipboard history.
 | Module | What it does |
 |---|---|
 | Universal launcher | Apps (Start menu + Microsoft Store), open windows, files and folders; typo-tolerant fuzzy search; ranking that learns what you use; custom commands and aliases |
+| AI answers | Type a question (`What is the atomic number of plutonium`) and get a short answer: ChatGPT (with your own OpenAI API key) or Ollama on your computer; optional, can be turned off |
 | Smart calculator | Safe parser (never executes code), percentages (`250 + 18%`), functions, hex/binary, date math (`today + 45 days`), loan/VAT/compound interest/discount |
 | Unit converter | 10 categories: length, mass, temperature, area, volume, speed, data, time, energy, pressure |
 | Currency converter | Free ECB reference rates (Frankfurter, fallback open.er-api.com), local cache, works offline, always shows date and source; old rates are never shown as live |
@@ -58,7 +59,9 @@ Verify downloads with `SHA256SUMS.txt`. The packages are not code-signed; Window
 
 - All data stays on this computer (`%LOCALAPPDATA%\QuickFlow`, or `Data` in portable mode).
 - No telemetry, analytics, accounts or cloud sync. The only network use is downloading exchange rates (can be turned
-  off); no user data is ever sent.
+  off); no user data is ever sent. The one exception is AI answers: if you save a ChatGPT API key, the **questions** you
+  type in the launcher are sent to OpenAI to be answered (the key is encrypted for your Windows account). With Ollama
+  questions never leave your computer. Turn it off in Settings → AI.
 - Clipboard history skips password-like text, card numbers (Luhn), IBANs, Turkish ID numbers, JWT/API keys, private
   keys and one-time codes, content copied from password managers and content marked “do not monitor”.
 - What you type is never executed as code. The launcher runs only known action types (allowlist); only `http`, `https`

@@ -2,6 +2,25 @@
 
 Biçim [Keep a Changelog](https://keepachangelog.com/) esas alınır; sürümler [SemVer](https://semver.org/) izler.
 
+## [1.1.0] — 2026-12-08
+
+### Eklenenler / Added
+- Yapay zeka cevapları: başlatıcıya bir soru yazınca (ör. “Plütonyum elementinin atom numarası nedir”) önce “Yapay zeka
+  cevabı hazırlanıyor...”, ardından kısa cevap gösterilir. ChatGPT (OpenAI API anahtarı, şifreli saklanır) veya yerel
+  Ollama; Ayarlar → Yapay zeka. / AI answers: type a question in the launcher and get a short answer from ChatGPT (your
+  OpenAI API key, stored encrypted) or a local Ollama model; Settings → AI.
+- İlk açılışta `Alt+Space` kısayolunu değiştirmek isteyip istemediğiniz sorulur. / The first start asks whether you want
+  to change the `Alt+Space` shortcut.
+
+### Değişenler / Changed
+- Windows ile başlarken hiçbir pencere açılmaz, QuickFlow yalnızca arka planda çalışır (ilk açılış soruları da
+  bekletilir). / When started with Windows no window is shown at all, not even the first-run questions.
+
+### Düzeltilenler / Fixed
+- Başlatıcı ölçeklendirmeli (ör. %125) ekranlarda sağa kaymış açılıyordu; artık ekranın tam ortasında açılır ve
+  sonuçlar büyüdükçe ekrandan taşmaz. / The launcher opened off-centre on scaled displays (e.g. 125%); it is now centred
+  and never grows off the screen.
+
 ## [1.0.1] — 2026-12-08
 
 ### Düzeltilenler / Fixed

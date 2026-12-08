@@ -8,6 +8,7 @@ using System.Windows.Media;
 using Microsoft.Win32;
 using QuickFlow.App.Controls;
 using QuickFlow.App.Infrastructure;
+using QuickFlow.Core.Ai;
 using QuickFlow.Core.Commands;
 using QuickFlow.Core.Currency;
 using QuickFlow.Core.Hotkeys;
@@ -145,6 +146,7 @@ public partial class SettingsPage : UserControl, IPage, IDisposable
         BuildGeneral();
         BuildHotkey();
         BuildSearch();
+        BuildAi();
         BuildFavorites();
         BuildCommands();
         BuildClipboard();
@@ -371,6 +373,84 @@ public partial class SettingsPage : UserControl, IPage, IDisposable
         }));
         Row(p, "set.index", null, rebuild);
         UpdateIndexStatus();
+    }
+
+    private void BuildAi()
+    {
+        var p = Section("ai", Glyphs.Ai, "set.ai");
+        Toggle(p, "set.aiEnabled", "set.aiEnabledDesc", S.AiAnswersEnabled, (s, v) => s.AiAnswersEnabled = v);
+        Choice(p, "set.aiProvider", "set.aiProviderDesc",
+            [(AiProvider.Auto, L.T("set.aiAuto")), (AiProvider.ChatGpt, "ChatGPT"), (AiProvider.Ollama, "Ollama")],
+            S.AiProvider, (s, v) => s.AiProvider = v);
+
+        // API key: never shown again once saved; stored encrypted for this Windows user.
+        var keyBox = new PasswordBox { Width = 260 };
+        AutomationName(keyBox, "set.aiKey");
+        var keyStatus = new TextBlock { Style = (Style)FindResource("T.Caption"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 12, 0) };
+        void UpdateKeyStatus() => keyStatus.Text = L.T(_services.Ai.HasApiKey ? "set.aiKeySaved" : "set.aiKeyNone");
+        var keyRow = new StackPanel { Orientation = Orientation.Horizontal };
+        keyRow.Children.Add(keyStatus);
+        keyRow.Children.Add(keyBox);
+        var save = Btn("set.aiKeySave", null, (_, _) =>
+        {
+            if (string.IsNullOrWhiteSpace(keyBox.Password)) return;
+            var protectedKey = AiAnswerService.Protect(keyBox.Password);
+            keyBox.Clear();
+            Change(s => s.OpenAiApiKeyProtected = protectedKey);
+            UpdateKeyStatus();
+        });
+        save.Margin = new Thickness(8, 0, 0, 0);
+        keyRow.Children.Add(save);
+        var remove = Btn("set.aiKeyRemove", Glyphs.Delete, (_, _) =>
+        {
+            keyBox.Clear();
+            Change(s => s.OpenAiApiKeyProtected = "");
+            UpdateKeyStatus();
+        }, "Btn.Ghost");
+        remove.Margin = new Thickness(8, 0, 0, 0);
+        keyRow.Children.Add(remove);
+        UpdateKeyStatus();
+        Row(p, "set.aiKey", "set.aiKeyDesc", keyRow);
+
+        TextBox TextSetting(string titleKey, string? descKey, string value, string placeholder, Action<AppSettings, string> set)
+        {
+            var box = new TextBox { Width = 200, Text = value };
+            Ui.SetPlaceholder(box, placeholder);
+            AutomationName(box, titleKey);
+            box.LostKeyboardFocus += (_, _) =>
+            {
+                var v = box.Text.Trim();
+                Change(s => set(s, v));
+            };
+            Row(p, titleKey, descKey, box);
+            return box;
+        }
+        TextSetting("set.aiModel", null, S.OpenAiModel, AppSettings.DefaultOpenAiModel, (s, v) => s.OpenAiModel = v);
+        TextSetting("set.aiOllamaModel", "set.aiOllamaModelDesc", S.OllamaModel, "gpt-oss:20b", (s, v) => s.OllamaModel = v);
+
+        var result = new TextBlock { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 4, 0, 8), FontSize = 13, Foreground = (Brush)FindResource("TextSecondary") };
+        Button? test = null;
+        test = Btn("set.aiTest", Glyphs.Ai, async (_, _) =>
+        {
+            test!.IsEnabled = false;
+            result.Text = L.T("set.aiTesting");
+            try
+            {
+                var question = L.T("set.aiTestQuestion");
+                _services.Ai.ClearCache();
+                var answer = await _services.Ai.AskAsync(question, CancellationToken.None);
+                result.Text = answer.Ok ? $"{question} → {answer.Text}  ({answer.ProviderName})" : AiAnswerService.Describe(answer.Failure);
+                result.Foreground = (Brush)FindResource(answer.Ok ? "Success" : "Danger");
+            }
+            catch (Exception ex)
+            {
+                Log.Error("AI test", ex);
+                result.Text = AiAnswerService.Describe(AiFailure.Other);
+            }
+            finally { test.IsEnabled = true; }
+        });
+        Row(p, "set.aiTest", null, test);
+        p.Children.Add(result);
     }
 
     private void OnIndexRebuilt(object? s, EventArgs e) => Dispatcher.BeginInvoke(UpdateIndexStatus);

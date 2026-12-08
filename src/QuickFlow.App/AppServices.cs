@@ -55,6 +55,7 @@ public sealed class AppServices : IDisposable
             (id, ex) => Log.Error($"Provider {id}", ex));
         Executor = new ActionExecutor(this);
         Theme = new ThemeManager();
+        Ai = new AiAnswerService(() => Settings, $"QuickFlow/{Version}");
     }
 
     public static string Version => Assembly.GetExecutingAssembly().GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion.Split('+')[0] ?? "1.0.0";
@@ -74,6 +75,7 @@ public sealed class AppServices : IDisposable
     public CommandEngine Engine { get; }
     public ActionExecutor Executor { get; }
     public ThemeManager Theme { get; }
+    public AiAnswerService Ai { get; }
     public MessageWindow? MessageWindow { get; private set; }
     public HotkeyService? Hotkey { get; private set; }
     public ClipboardMonitor? ClipboardMonitor { get; private set; }
@@ -200,6 +202,9 @@ public sealed class AppServices : IDisposable
             || old.SearchFiles != updated.SearchFiles || old.FileIndexIncludeHidden != updated.FileIndexIncludeHidden)
             _ = Task.Run(() => RebuildFileIndex(_cts.Token));
         if (updated.CurrencyOnline && !old.CurrencyOnline) _ = Currency.RefreshAsync(force: true);
+        if (old.AiProvider != updated.AiProvider || old.OpenAiApiKeyProtected != updated.OpenAiApiKeyProtected
+            || old.OpenAiModel != updated.OpenAiModel || old.OllamaModel != updated.OllamaModel || old.Language != updated.Language)
+            Ai.ClearCache();
         Tray?.RefreshTexts();
         SettingsChanged?.Invoke(this, EventArgs.Empty);
     }
@@ -278,6 +283,7 @@ public sealed class AppServices : IDisposable
         Hotkey?.Dispose();
         Tray?.Dispose();
         MessageWindow?.Dispose();
+        Ai.Dispose();
         _http.Dispose();
         Database.ReleasePools();
     }

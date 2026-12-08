@@ -61,6 +61,9 @@ public static class Glyphs
         Open = "", Clock = "", Hash = "", Undo = "", Check = "", Chevron = "", Globe = "",
         Data = "", Minimize = "", Maximize = "", Restore = "";
 
+    /// <summary>Robot glyph for AI answers.</summary>
+    public const string Ai = "";
+
     public static string For(ResultCategory c) => c switch
     {
         ResultCategory.Calculation => Calculator,
@@ -78,6 +81,7 @@ public static class Glyphs
         ResultCategory.Command => Command,
         ResultCategory.Tool => Tool,
         ResultCategory.Web => Web,
+        ResultCategory.Ai => Ai,
         _ => Info,
     };
 

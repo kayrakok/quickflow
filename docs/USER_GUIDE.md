@@ -3,8 +3,10 @@
 ## 1. Getting started
 
 1. Install QuickFlow, or extract the portable ZIP and run `QuickFlow.exe`.
-2. On first start the Studio opens with a welcome screen. Afterwards QuickFlow waits in the system tray.
-3. Press **Alt+Space** anywhere: the launcher opens on the screen under the mouse pointer.
+2. On first start QuickFlow asks whether you want to change the `Alt+Space` shortcut (**Change** opens Settings >
+   Shortcut), then the Studio welcome screen opens. Afterwards QuickFlow waits in the system tray.
+   Every time the computer starts, it starts in the background without showing a window (Settings > General > Start with Windows).
+3. Press **Alt+Space** anywhere: the launcher opens in the middle of the screen under the mouse pointer.
 4. Type, pick with the arrow keys, press **Enter** to run. **Esc** closes.
 
 If another app already uses `Alt+Space`, QuickFlow tells you and opens Settings > Shortcut, where you can pick a free
@@ -48,6 +50,22 @@ Most things need no keyword: `250/5`, `10 km mile`, `100 usd eur` just work. Key
 
 System commands (Lock, Sleep, Restart, Shut down, Sign out, Empty Recycle Bin, Task Manager, Windows Settings…) are
 found by name. Shut down, restart, sign out, sleep and emptying the Recycle Bin always ask for confirmation.
+
+### AI answers
+
+Type a question in the launcher, e.g. `What is the atomic number of plutonium`. The top row first shows
+"Preparing the AI answer..." and within a few seconds is replaced by a short answer; the "Search Google" row stays in
+the list. The question is sent with "(Explain briefly in at most N words.)" appended. On the answer **Enter** copies it,
+**Ctrl+Enter** opens the question in ChatGPT in your browser.
+
+Settings > AI:
+
+- **ChatGPT:** save an API key from platform.openai.com (encrypted for your Windows account). OpenAI charges a small
+  fee per question. The default model is `gpt-4o-mini`.
+- **Ollama:** if [ollama.com](https://ollama.com) is installed and running, answers are free and stay on this computer.
+- **Automatic** (default): ChatGPT when a key is saved, otherwise Ollama. With neither, the row takes you to Settings.
+
+Calculations, unit/currency conversions and commands such as `note` or `timer` are never sent to the AI.
 
 ### Custom commands and aliases
 

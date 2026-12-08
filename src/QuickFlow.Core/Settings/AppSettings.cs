@@ -11,6 +11,15 @@ public enum AnimationLevel { Off, Reduced, Full }
 
 public enum WebSearchEngine { Google, Bing, DuckDuckGo, Startpage }
 
+/// <summary>Who answers questions typed into the launcher.</summary>
+public enum AiProvider
+{
+    /// <summary>ChatGPT when an API key is saved, otherwise a local Ollama model when one is running.</summary>
+    Auto,
+    ChatGpt,
+    Ollama,
+}
+
 /// <summary>A user-defined launcher entry: keyword → file, folder, application or web address.</summary>
 public sealed class CustomCommand
 {
@@ -80,6 +89,19 @@ public sealed class AppSettings
     // Usage learning
     public bool LearnFromUsage { get; set; } = true;
 
+    // AI answers for questions typed into the launcher
+    public bool AiAnswersEnabled { get; set; } = true;
+    public AiProvider AiProvider { get; set; } = AiProvider.Auto;
+    /// <summary>OpenAI API key encrypted for the current Windows user (DPAPI, Base64). Never stored in plain text.</summary>
+    public string OpenAiApiKeyProtected { get; set; } = "";
+    public string OpenAiModel { get; set; } = DefaultOpenAiModel;
+    public string OllamaUrl { get; set; } = DefaultOllamaUrl;
+    /// <summary>Empty = the first model Ollama reports.</summary>
+    public string OllamaModel { get; set; } = "";
+
+    public const string DefaultOpenAiModel = "gpt-4o-mini";
+    public const string DefaultOllamaUrl = "http://localhost:11434";
+
     [JsonIgnore]
     public AppLanguage LanguageEnum => L.FromCode(Language);
 
@@ -103,6 +125,15 @@ public sealed class AppSettings
         Aliases = Aliases.Where(a => !string.IsNullOrWhiteSpace(a.Alias) && !string.IsNullOrWhiteSpace(a.Expansion) && !a.Alias.Contains(' ')).ToList();
         ClipboardExcludedApps ??= [];
         if (DefaultCurrency.Length != 3) DefaultCurrency = "TRY";
+        if (!Enum.IsDefined(AiProvider)) AiProvider = AiProvider.Auto;
+        OpenAiApiKeyProtected ??= "";
+        OpenAiModel = string.IsNullOrWhiteSpace(OpenAiModel) ? DefaultOpenAiModel : OpenAiModel.Trim();
+        OllamaModel = OllamaModel?.Trim() ?? "";
+        // Ollama must stay on this computer: only loopback addresses are accepted.
+        if (string.IsNullOrWhiteSpace(OllamaUrl) || !Uri.TryCreate(OllamaUrl.Trim(), UriKind.Absolute, out var u)
+            || u.Scheme is not ("http" or "https") || !u.IsLoopback)
+            OllamaUrl = DefaultOllamaUrl;
+        else OllamaUrl = OllamaUrl.Trim().TrimEnd('/');
     }
 }
 

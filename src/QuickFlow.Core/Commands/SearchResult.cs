@@ -18,6 +18,8 @@ public enum ResultCategory
     Tool,
     Web,
     Info,
+    /// <summary>An answer from ChatGPT / Ollama to a question typed in the launcher.</summary>
+    Ai,
 }
 
 /// <summary>A secondary action shown for a result (Ctrl+Enter runs the first one).</summary>

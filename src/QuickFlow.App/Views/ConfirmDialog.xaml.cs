@@ -6,21 +6,21 @@ namespace QuickFlow.App.Views;
 /// <summary>Themed confirmation dialog used before destructive actions.</summary>
 public partial class ConfirmDialog : Window
 {
-    private ConfirmDialog(string title, string message, string ok, bool danger, bool showCancel)
+    private ConfirmDialog(string title, string message, string ok, bool danger, bool showCancel, string? cancel = null)
     {
         InitializeComponent();
         TitleText.Text = title;
         MessageText.Text = message;
         OkButton.Content = ok;
-        CancelButton.Content = L.T("common.cancel");
+        CancelButton.Content = cancel ?? L.T("common.cancel");
         CancelButton.Visibility = showCancel ? Visibility.Visible : Visibility.Collapsed;
         if (danger) OkButton.Style = (Style)FindResource("Btn.Danger");
         Loaded += (_, _) => (showCancel ? CancelButton : OkButton).Focus();
     }
 
-    public static bool Ask(Window? owner, string title, string message, string ok, bool danger = false)
+    public static bool Ask(Window? owner, string title, string message, string ok, bool danger = false, string? cancel = null)
     {
-        var d = new ConfirmDialog(title, message, ok, danger, true);
+        var d = new ConfirmDialog(title, message, ok, danger, true, cancel);
         if (owner is not null && owner.IsVisible) d.Owner = owner;
         return d.ShowDialog() == true;
     }

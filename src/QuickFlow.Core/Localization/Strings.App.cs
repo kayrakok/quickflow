@@ -98,7 +98,7 @@ public static partial class Strings
         A(t, "home.st.files", "{0} dosya ve klasör dizinde", "{0} files and folders indexed");
         A(t, "home.st.filesOff", "Dosya araması kapalı", "File search off");
         A(t, "home.st.filesSub", "Dizin yalnızca bu bilgisayarda tutulur", "The index stays on this computer");
-        A(t, "home.privacy", "Verileriniz yalnızca bu bilgisayarda saklanır. QuickFlow telemetri göndermez; internete yalnızca döviz kurlarını almak için bağlanır.", "Your data is stored only on this computer. QuickFlow sends no telemetry; it only goes online to fetch exchange rates.");
+        A(t, "home.privacy", "Verileriniz yalnızca bu bilgisayarda saklanır. QuickFlow telemetri göndermez; internete yalnızca döviz kurları ve (anahtar eklediyseniz) ChatGPT soruları için bağlanır.", "Your data is stored only on this computer. QuickFlow sends no telemetry; it only goes online for exchange rates and (if you added a key) ChatGPT questions.");
 
         // Clipboard page
         A(t, "clipPage.summary", "{0} öğe · yalnızca bu bilgisayarda", "{0} items · on this computer only");
@@ -440,7 +440,49 @@ public static partial class Strings
         A(t, "set.clearUsageDesc", "Sıralama ve “son kullanılanlar” sıfırlanır", "Resets ranking and “recent” items");
         A(t, "set.clearUsageConfirm", "Kullanım geçmişi silinsin mi?", "Clear usage history?");
         A(t, "set.clear", "Sil", "Clear");
-        A(t, "set.privacyText", "QuickFlow tüm verilerini yalnızca bu bilgisayardaki veri klasöründe tutar. Telemetri, analiz veya bulut senkronizasyonu yoktur. İnternete yalnızca döviz kurlarını indirmek için (ayardan kapatılabilir) ve sizin açtığınız web adresleri için çıkılır. Günlük dosyalarına kopyaladığınız veya yazdığınız içerik yazılmaz.", "QuickFlow keeps all its data only in the data folder on this computer. There is no telemetry, analytics or cloud sync. It goes online only to download exchange rates (can be turned off) and for web addresses you open. Content you copy or type is never written to log files.");
+        A(t, "set.privacyText", "QuickFlow tüm verilerini yalnızca bu bilgisayardaki veri klasöründe tutar. Telemetri, analiz veya bulut senkronizasyonu yoktur. İnternete yalnızca döviz kurlarını indirmek için, sizin açtığınız web adresleri için ve ChatGPT API anahtarı eklediyseniz başlatıcıya yazdığınız soruları yanıtlatmak için çıkılır (Ollama tamamen bu bilgisayarda çalışır; ikisi de ayardan kapatılabilir). Günlük dosyalarına kopyaladığınız veya yazdığınız içerik yazılmaz.", "QuickFlow keeps all its data only in the data folder on this computer. There is no telemetry, analytics or cloud sync. It goes online only to download exchange rates, for web addresses you open, and, if you added a ChatGPT API key, to answer questions you type into the launcher (Ollama runs entirely on this computer; both can be turned off). Content you copy or type is never written to log files.");
+
+        // AI answers
+        A(t, "set.ai", "Yapay zeka", "AI");
+        A(t, "set.aiEnabled", "Sorulara yapay zeka cevabı", "AI answers to questions");
+        A(t, "set.aiEnabledDesc", "Başlatıcıya soru yazınca (ör. “Plütonyumun atom numarası nedir”) kısa bir cevap gösterir", "When you type a question (e.g. “What is the atomic number of plutonium”) a short answer is shown");
+        A(t, "set.aiProvider", "Cevaplayan", "Answered by");
+        A(t, "set.aiProviderDesc", "Otomatik: API anahtarı varsa ChatGPT, yoksa bu bilgisayardaki Ollama", "Automatic: ChatGPT when an API key is saved, otherwise Ollama on this computer");
+        A(t, "set.aiAuto", "Otomatik", "Automatic");
+        A(t, "set.aiKey", "ChatGPT API anahtarı", "ChatGPT API key");
+        A(t, "set.aiKeyDesc", "platform.openai.com → API keys. Anahtar Windows hesabınıza özel olarak şifrelenip saklanır. Soru başına küçük bir kullanım ücreti alınır.", "platform.openai.com → API keys. The key is stored encrypted for your Windows account. OpenAI charges a small fee per question.");
+        A(t, "set.aiKeySaved", "Kayıtlı anahtar var", "A key is saved");
+        A(t, "set.aiKeyNone", "Anahtar yok", "No key");
+        A(t, "set.aiKeySave", "Kaydet", "Save");
+        A(t, "set.aiKeyRemove", "Anahtarı sil", "Remove key");
+        A(t, "set.aiModel", "ChatGPT modeli", "ChatGPT model");
+        A(t, "set.aiOllamaModel", "Ollama modeli", "Ollama model");
+        A(t, "set.aiOllamaModelDesc", "Boş bırakılırsa Ollama'da kurulu ilk model kullanılır", "Leave empty to use the first model installed in Ollama");
+        A(t, "set.aiTest", "Dene", "Test");
+        A(t, "set.aiTesting", "Soruluyor…", "Asking…");
+        A(t, "set.aiTestQuestion", "Türkiye'nin başkenti neresidir?", "What is the capital of France?");
+        A(t, "ai.loading", "Yapay zeka cevabı hazırlanıyor...", "Preparing the AI answer...");
+        A(t, "ai.loadingSub", "Yapay zeka · Enter: ChatGPT'de aç", "AI · Enter: open in ChatGPT");
+        A(t, "ai.answerSub", "Yapay zeka cevabı · {0} · Enter: kopyala", "AI answer · {0} · Enter: copy");
+        A(t, "ai.openChatGpt", "ChatGPT'de aç", "Open in ChatGPT");
+        A(t, "ai.setupTitle", "Yapay zeka cevabı için kurulum gerekli", "AI answers need a quick setup");
+        A(t, "ai.setupSub", "Enter: Ayarlar → Yapay zeka (ChatGPT API anahtarı ekleyin ya da Ollama'yı açın)", "Enter: Settings → AI (add a ChatGPT API key or start Ollama)");
+        A(t, "ai.failTitle", "Yapay zeka cevabı alınamadı", "Could not get an AI answer");
+        A(t, "ai.fail.None", "Tamam", "OK");
+        A(t, "ai.fail.NotConfigured", "ChatGPT API anahtarı yok ve Ollama çalışmıyor", "No ChatGPT API key and Ollama is not running");
+        A(t, "ai.fail.InvalidKey", "API anahtarı geçersiz; Ayarlar → Yapay zeka'dan kontrol edin", "The API key is invalid; check Settings → AI");
+        A(t, "ai.fail.QuotaOrRateLimit", "OpenAI kullanım sınırı veya bakiyesi doldu", "OpenAI usage limit or credit reached");
+        A(t, "ai.fail.ModelNotFound", "Model bulunamadı; Ayarlar → Yapay zeka'dan modeli değiştirin", "Model not found; change it in Settings → AI");
+        A(t, "ai.fail.Unreachable", "Yapay zekaya bağlanılamadı (internet veya Ollama kapalı)", "Could not reach the AI (offline or Ollama not running)");
+        A(t, "ai.fail.Timeout", "Cevap çok uzun sürdü", "The answer took too long");
+        A(t, "ai.fail.EmptyAnswer", "Boş cevap geldi", "The answer was empty");
+        A(t, "ai.fail.Other", "Beklenmeyen bir hata oluştu", "Something went wrong");
+
+        // First run
+        A(t, "first.hotkeyTitle", "Kısayolu seçin", "Choose your shortcut");
+        A(t, "first.hotkeyBody", "QuickFlow'u her yerden {0} tuşlarıyla açabilirsiniz. Bu kısayolu değiştirmek ister misiniz?\n\nQuickFlow bilgisayar açıldığında pencere göstermeden arka planda başlayacak; kısayola basınca hazır olacak.", "You can open QuickFlow from anywhere with {0}. Would you like to change this shortcut?\n\nQuickFlow will start in the background when your computer starts, without showing a window, and be ready when you press the shortcut.");
+        A(t, "first.hotkeyChange", "Değiştir", "Change");
+        A(t, "first.hotkeyKeep", "{0} kalsın", "Keep {0}");
 
         A(t, "set.about", "Hakkında", "About");
         A(t, "set.aboutTagline", "Tek kutu, sınırsız akış.", "One box, endless flow.");

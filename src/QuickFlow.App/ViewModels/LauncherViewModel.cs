@@ -5,6 +5,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using QuickFlow.App.Controls;
 using QuickFlow.App.Infrastructure;
+using QuickFlow.Core.Ai;
 using QuickFlow.Core.Commands;
 using QuickFlow.Core.Localization;
 
@@ -81,6 +82,7 @@ public sealed partial class LauncherViewModel : ObservableObject
     public void Search(string q)
     {
         _cts?.Cancel();
+        _aiCts?.Cancel();
         var cts = _cts = new CancellationTokenSource();
         var version = ++_version;
         Status = null;
@@ -100,9 +102,70 @@ public sealed partial class LauncherViewModel : ObservableObject
                 Log.Error("Search failed", t.Exception);
                 return;
             }
-            Populate(t.Result);
+            Populate(WithAiRow(q, t.Result, version));
         }, TaskScheduler.FromCurrentSynchronizationContext());
     }
+
+    // ------------------------------------------------------------------ AI answers
+
+    private CancellationTokenSource? _aiCts;
+
+    /// <summary>Wait this long after the last key press before asking, so typing does not send half questions.</summary>
+    public static int AiDelayMilliseconds { get; set; } = 700;
+
+    /// <summary>
+    /// For a question, puts the AI row first: the cached answer, or "preparing…" while the answer is fetched in the
+    /// background. The web search row stays in the list next to it.
+    /// </summary>
+    private IReadOnlyList<SearchResult> WithAiRow(string query, IReadOnlyList<SearchResult> results, int version)
+    {
+        if (!_services.Ai.Enabled || !AiResults.ShouldAsk(query, results)) return results;
+        var question = query.Trim();
+        var lang = _services.Settings.LanguageEnum;
+        SearchResult row;
+        if (_services.Ai.TryGetCached(question, out var cached)) row = AiResults.Answer(question, cached, lang);
+        else
+        {
+            row = AiResults.Loading(question, lang);
+            var cts = _aiCts = new CancellationTokenSource();
+            _ = FetchAnswerAsync(question, version, cts.Token);
+        }
+        // Make room for the AI row by dropping the weakest other match; the web search row always stays.
+        var rest = results.ToList();
+        while (rest.Count >= _services.Settings.MaxResults)
+        {
+            var i = rest.FindLastIndex(r => r.Category != ResultCategory.Web);
+            if (i < 0) break;
+            rest.RemoveAt(i);
+        }
+        return [row, .. rest];
+    }
+
+    private async Task FetchAnswerAsync(string question, int version, CancellationToken ct)
+    {
+        try
+        {
+            await Task.Delay(AiDelayMilliseconds, ct);
+            var answer = await _services.Ai.AskAsync(question, ct);
+            if (ct.IsCancellationRequested || version != _version) return;
+            ReplaceAiRow(AiResults.Answer(question, answer, _services.Settings.LanguageEnum));
+        }
+        catch (OperationCanceledException) { }
+        catch (Exception ex) { Log.Error("AI answer", ex); }
+    }
+
+    private void ReplaceAiRow(SearchResult row)
+    {
+        var i = Results.ToList().FindIndex(r => r.Result.Category == ResultCategory.Ai);
+        if (i < 0) return;
+        var selected = SelectedIndex;
+        Results[i] = new ResultItem(row, i);
+        SelectedIndex = -1;
+        SelectedIndex = selected;
+    }
+
+    /// <summary>The text of the AI row (tests and the smoke test read it).</summary>
+    public string? AiRowText => Results.FirstOrDefault(r => r.Result.Category == ResultCategory.Ai)?.Title;
 
     private void Populate(IReadOnlyList<SearchResult> results)
     {

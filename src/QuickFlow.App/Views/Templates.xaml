@@ -19,7 +19,24 @@
                 </Grid>
             </Border>
             <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="10,0,8,0">
-                <TextBlock Text="{Binding Title}" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource Text}" TextTrimming="CharacterEllipsis"/>
+                <TextBlock Text="{Binding Title}" Foreground="{DynamicResource Text}">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="FontSize" Value="15"/>
+                            <Setter Property="FontWeight" Value="SemiBold"/>
+                            <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsAnswer}" Value="True">
+                                    <Setter Property="FontSize" Value="14"/>
+                                    <Setter Property="FontWeight" Value="Normal"/>
+                                    <Setter Property="TextTrimming" Value="None"/>
+                                    <Setter Property="TextWrapping" Value="Wrap"/>
+                                    <Setter Property="Margin" Value="0,4,0,0"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
                 <TextBlock Text="{Binding Subtitle}" FontSize="12" Foreground="{DynamicResource TextSecondary}" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"
                            Visibility="{Binding Subtitle, Converter={StaticResource EmptyToCollapsed}}"/>
                 <StackPanel Orientation="Horizontal" Margin="0,4,0,0" Visibility="{Binding Warning, Converter={StaticResource EmptyToCollapsed}}">

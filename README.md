@@ -13,6 +13,7 @@ zamanlayıcı kurun, QR üretin, metni dönüştürün, pano geçmişinize ulaş
 | Modül | Neler yapar |
 |---|---|
 | Evrensel başlatıcı | Uygulamalar (Başlat menüsü + Microsoft Store), açık pencereler, dosya ve klasörler; yazım hatasına dayanıklı bulanık arama; sık kullanılanı öne alan sıralama; özel komutlar ve takma adlar |
+| Yapay zeka cevapları | Soru yazınca (`Plütonyumun atom numarası nedir`) kısa bir cevap gösterir: ChatGPT (kendi OpenAI API anahtarınızla) ya da bilgisayarınızdaki Ollama; isteğe bağlı, kapatılabilir |
 | Akıllı hesap makinesi | Güvenli ayrıştırıcı (kod çalıştırmaz), yüzdeler (`250 + 18%`), fonksiyonlar, hex/binary, tarih farkı (`bugün + 45 gün`), kredi/KDV/bileşik faiz/indirim |
 | Birim çevirici | 10 kategori: uzunluk, kütle, sıcaklık, alan, hacim, hız, veri, zaman, enerji, basınç |
 | Döviz çevirici | Ücretsiz ECB referans kurları (Frankfurter, yedek open.er-api.com), yerel önbellek, çevrimdışı çalışma, her zaman tarih ve kaynak gösterimi; eski kur asla “canlı” gösterilmez |
@@ -59,7 +60,9 @@ Gereksinim: 64 bit Windows 10 (1809) veya Windows 11. .NET kurulumu **gerekmez**
 
 - Tüm veriler yalnızca bu bilgisayarda (`%LOCALAPPDATA%\QuickFlow` ya da taşınabilir modda `Data`) saklanır.
 - Telemetri, analiz, hesap veya bulut senkronizasyonu yoktur. İnternete yalnızca döviz kurlarını indirmek için çıkılır
-  (Ayarlar'dan kapatılabilir); hiçbir kullanıcı verisi gönderilmez.
+  (Ayarlar'dan kapatılabilir); hiçbir kullanıcı verisi gönderilmez. Tek istisna yapay zeka cevaplarıdır: ChatGPT API
+  anahtarı kaydederseniz başlatıcıya yazdığınız **sorular** cevaplanmak üzere OpenAI'ye gönderilir (anahtar Windows
+  hesabınıza özel şifrelenir). Ollama kullanıldığında sorular bilgisayarınızdan çıkmaz. Ayarlar → Yapay zeka'dan kapatılabilir.
 - Pano geçmişi parola benzeri metinleri, kart numaralarını (Luhn), IBAN, TC kimlik no, JWT/API anahtarlarını, özel
   anahtarları ve tek kullanımlık kodları kaydetmez; parola yöneticilerinden kopyalananları ve “izlenmesin” işaretli
   içerikleri atlar.

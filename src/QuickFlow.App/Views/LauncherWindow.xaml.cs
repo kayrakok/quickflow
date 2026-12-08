@@ -7,6 +7,7 @@ using QuickFlow.App.Infrastructure;
 using QuickFlow.App.ViewModels;
 using QuickFlow.Core.Commands;
 using QuickFlow.Core.Settings;
+using QuickFlow.Core.Util;
 
 namespace QuickFlow.App.Views;
 
@@ -29,6 +30,7 @@ public partial class LauncherWindow : Window
             if (!_suppressDeactivate && _services.Settings.HideOnFocusLost) HideLauncher();
         };
         SourceInitialized += (_, _) => _services.Theme.ApplyToWindow(this);
+        SizeChanged += (_, e) => { if (e.HeightChanged) KeepInsideWorkArea(); };
         Closing += (_, e) =>
         {
             if (!_closing) { e.Cancel = true; HideLauncher(); }
@@ -60,9 +62,13 @@ public partial class LauncherWindow : Window
         if (!_services.Settings.RememberLastQuery) _vm.Query = "";
         else _vm.Search(_vm.Query);
         if (_vm.Query.Length == 0) _vm.Search("");
-        PositionOnActiveScreen();
         _vm.IsVisible = true;
+        // Hidden until it is in place, so it never flashes at its previous position.
+        Root.BeginAnimation(OpacityProperty, null);
+        Root.Opacity = 0;
         Show();
+        UpdateLayout();
+        PositionOnActiveScreen();
         Activate();
         Native.ForceForeground(new WindowInteropHelper(this).Handle);
         QueryBox.Focus();
@@ -94,20 +100,30 @@ public partial class LauncherWindow : Window
             Slide.BeginAnimation(System.Windows.Media.TranslateTransform.YProperty, new DoubleAnimation(-10, 0, TimeSpan.FromMilliseconds(ms + 40)) { EasingFunction = ease });
     }
 
-    /// <summary>Centered horizontally on the monitor under the mouse, upper third vertically.</summary>
+    /// <summary>
+    /// Centers the launcher on the monitor under the mouse. Works in physical pixels so display scaling
+    /// (125 %, 150 %, mixed monitors) cannot push it off-center.
+    /// </summary>
     private void PositionOnActiveScreen()
     {
-        Native.GetCursorPos(out var p);
-        var screen = System.Windows.Forms.Screen.FromPoint(new System.Drawing.Point(p.X, p.Y));
-        var source = PresentationSource.FromVisual(this);
-        var scale = source?.CompositionTarget?.TransformFromDevice.M11 ?? 1.0;
-        var wa = screen.WorkingArea;
-        var left = wa.Left * scale;
-        var top = wa.Top * scale;
-        var width = wa.Width * scale;
-        var height = wa.Height * scale;
-        Left = left + (width - Width) / 2;
-        Top = top + height * 0.18;
+        var hwnd = new WindowInteropHelper(this).Handle;
+        if (hwnd == IntPtr.Zero) return;
+        var (wa, scale) = Native.MonitorUnderCursor();
+        var w = (int)Math.Round(ActualWidth * scale);
+        var h = (int)Math.Round(ActualHeight * scale);
+        var (x, y) = LauncherPlacement.Center(wa.Left, wa.Top, wa.Right, wa.Bottom, w, h);
+        Native.SetWindowPos(hwnd, IntPtr.Zero, x, y, 0, 0, Native.SWP_NOSIZE | Native.SWP_NOZORDER | Native.SWP_NOACTIVATE);
+    }
+
+    /// <summary>When results make the launcher taller, keep it inside the work area of its monitor.</summary>
+    private void KeepInsideWorkArea()
+    {
+        var hwnd = new WindowInteropHelper(this).Handle;
+        if (hwnd == IntPtr.Zero || !IsVisible || !Native.GetWindowRect(hwnd, out var r)) return;
+        var (wa, _) = Native.MonitorUnderCursor();
+        var y = LauncherPlacement.FitVertically(r.Top, r.Bottom - r.Top, wa.Top, wa.Bottom);
+        if (y != r.Top)
+            Native.SetWindowPos(hwnd, IntPtr.Zero, r.Left, y, 0, 0, Native.SWP_NOSIZE | Native.SWP_NOZORDER | Native.SWP_NOACTIVATE);
     }
 
     private void OnKey(object sender, KeyEventArgs e)

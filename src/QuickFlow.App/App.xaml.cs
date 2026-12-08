@@ -107,12 +107,15 @@ public partial class App : Application
                 _services.Notify(L.T("hotkey.conflictTitle"), L.F("hotkey.conflictBody", _services.Settings.Hotkey));
                 ShowStudio(ToolId.Settings, "hotkey");
             }
-            else if (!_services.Settings.FirstRunCompleted)
+            else if (!_services.Settings.FirstRunCompleted && !opts.Minimized)
             {
+                // Started from Windows sign-in (--minimized) the app always stays in the background; the first-run
+                // questions wait for the first time the user starts it themselves.
                 var s = _services.Settings.Clone();
                 s.FirstRunCompleted = true;
                 _services.SaveSettings(s);
-                ShowStudio(ToolId.Home, "welcome");
+                if (AskToChangeHotkey()) ShowStudio(ToolId.Settings, "hotkey");
+                else ShowStudio(ToolId.Home, "welcome");
             }
             else if (opts.Command == "settings") ShowStudio(ToolId.Settings, null);
             else if (opts.Command == "studio") ShowStudio(ToolId.Home, null);
@@ -124,6 +127,14 @@ public partial class App : Application
             MessageBox.Show(L.T("error.startup") + "\n\n" + ex.Message, "QuickFlow", MessageBoxButton.OK, MessageBoxImage.Error);
             Shutdown(1);
         }
+    }
+
+    /// <summary>First run: offers to change the launcher shortcut (Alt+Space by default).</summary>
+    private bool AskToChangeHotkey()
+    {
+        var current = _services!.Hotkey?.Current?.ToString() ?? _services.Settings.Hotkey;
+        return ConfirmDialog.Ask(null, L.T("first.hotkeyTitle"), L.F("first.hotkeyBody", current),
+            L.T("first.hotkeyChange"), cancel: L.F("first.hotkeyKeep", current));
     }
 
     /// <summary>A restore chosen in Settings is applied here, before the database is opened.</summary>

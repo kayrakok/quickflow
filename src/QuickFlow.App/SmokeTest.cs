@@ -116,6 +116,40 @@ public static class SmokeTest
             return title;
         });
 
+        await Run("launcher centered", async () =>
+        {
+            launcher.ShowLauncher();
+            Check(await Until(() => launcher.IsVisible), "launcher not visible");
+            await Dispatcher.Yield(DispatcherPriority.ContextIdle);
+            var hwnd = new System.Windows.Interop.WindowInteropHelper(launcher).Handle;
+            Check(Native.GetWindowRect(hwnd, out var r), "no window rect");
+            var (wa, scale) = Native.MonitorUnderCursor();
+            var dx = (r.Left + r.Right) / 2 - (wa.Left + wa.Right) / 2;
+            var dy = (r.Top + r.Bottom) / 2 - (wa.Top + wa.Bottom) / 2;
+            launcher.HideLauncher();
+            Check(Math.Abs(dx) <= 2, $"horizontal offset {dx}px");
+            Check(Math.Abs(dy) <= 2 || r.Top == wa.Top, $"vertical offset {dy}px");
+            return $"window {r.Left},{r.Top}-{r.Right},{r.Bottom} in work area {wa.Left},{wa.Top}-{wa.Right},{wa.Bottom} at {scale:P0}";
+        });
+
+        await Run("launcher AI row", async () =>
+        {
+            // CI has no API key and no Ollama: the row must say it is preparing, then point to the setup.
+            var lang = services.Settings.LanguageEnum;
+            launcher.ShowLauncher();
+            launcher.ViewModel.Query = L.T("set.aiTestQuestion", lang);
+            Check(await Until(() => launcher.ViewModel.AiRowText is not null), "no AI row for a question");
+            var first = launcher.ViewModel.AiRowText;
+            Check(first == L.T("ai.loading", lang), "first AI row: " + first);
+            Check(launcher.ViewModel.Results.Any(r => r.Result.Category == ResultCategory.Web), "web search row missing");
+            Check(await Until(() => launcher.ViewModel.AiRowText != first, 15000), "AI row never updated");
+            var final = launcher.ViewModel.AiRowText;
+            launcher.ViewModel.Query = "250 / 5";
+            Check(await Until(() => launcher.ViewModel.Results.Count > 0 && launcher.ViewModel.AiRowText is null), "AI row shown for a calculation");
+            launcher.HideLauncher();
+            return final;
+        });
+
         await Run("launcher latency", async () =>
         {
             var times = new List<double>();
