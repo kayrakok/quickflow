@@ -5,10 +5,14 @@ Biçim [Keep a Changelog](https://keepachangelog.com/) esas alınır; sürümler
 ## [1.1.1] — 2026-12-08
 
 ### Düzeltilenler / Fixed
-- Akıllı Uygulama Denetimi (Smart App Control) açık bilgisayarlarda Ayarlar → Uygulamalar'dan kaldırma hiçbir şey
-  yapmıyordu (kaldırıcının geçici kopyası engelleniyordu); kaldırıcı artık yerinde çalışır ve klasörü tamamen siler.
-  / Uninstalling from Windows Settings did nothing when Smart App Control is on (it blocked the uninstaller's temporary
-  copy); the uninstaller now runs in place and removes the whole folder.
+- Kaldırıcı artık geçici klasöre kopyalanmadan kurulum klasöründe çalışır ve klasörü tamamen siler.
+  / The uninstaller now runs in place instead of from a temporary copy, and removes the whole folder.
+
+### Bilinen sorun / Known issue
+- Akıllı Uygulama Denetimi (Smart App Control) açıksa Windows imzasız kaldırıcıyı engelleyebilir. Bu durumda QuickFlow'u
+  sistem tepsisinden kapatıp `%LOCALAPPDATA%\Programs\QuickFlow` klasörünü silin.
+  / With Smart App Control on, Windows may block the unsigned uninstaller. Quit QuickFlow from the tray and delete
+  `%LOCALAPPDATA%\Programs\QuickFlow`.
 - Ayarlar → Yapay zeka'da API anahtarı satırının açıklaması dar bir sütuna sıkışıyordu. / The API key row in
   Settings → AI squeezed its description into a narrow column.
 
