@@ -2,6 +2,11 @@
 
 Biçim [Keep a Changelog](https://keepachangelog.com/) esas alınır; sürümler [SemVer](https://semver.org/) izler.
 
+## [1.0.1] — 2026-12-08
+
+### Düzeltilenler / Fixed
+- Windows 11'de başlatıcının etrafında görünen ince, köşeli pencere çerçevesi kaldırıldı. / Removed the thin square window frame drawn around the launcher on Windows 11.
+
 ## [1.0.0] — 2026-12-08
 
 İlk sürüm. / First release.
