@@ -106,6 +106,8 @@ build/               Derleme betikleri ve simge üreticisi
 
 MIT — bkz. [LICENSE](LICENSE). Katkı için [CONTRIBUTING.md](CONTRIBUTING.md).
 
-## Diğer uygulamam
+## Diğer uygulamalarım
 
-**[FileTrace](https://github.com/kayrakok/kayrakok)**: Windows için dosya hareket geçmişi. Kaybolan dosyayı eski adıyla veya klasörüyle bulun. [⬇ İndir](https://github.com/kayrakok/kayrakok/releases/latest)
+**[FileTrace](https://github.com/kayrakok/FileTrace)**: Windows için dosya hareket geçmişi. Kaybolan dosyayı eski adıyla veya klasörüyle bulun. [⬇ İndir](https://github.com/kayrakok/FileTrace/releases/latest)
+
+**[ANSWER](https://github.com/kayrakok/ANSWER)**: Belgelerinize Türkçe veya İngilizce soru sorun, kaynaklı cevap alın. Tamamen yerel. [⬇ İndir](https://github.com/kayrakok/ANSWER/releases/latest)
